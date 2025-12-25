@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-4">
+
+    <!-- Main Container Card -->
+    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md mx-auto transform transition duration-300 hover:scale-105">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-4">QR Code Generator</h1>
+        <p class="text-gray-500 text-center mb-6">Enter text or a URL below to generate a QR code.</p>
+
+        <!-- Input Section -->
+        <div class="mb-6">
+            <label for="qrInput" class="block text-sm font-medium text-gray-700 mb-2">Your Text or URL:</label>
+            <textarea id="qrInput" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200" placeholder="e.g., Hello World or https://google.com"></textarea>
+        </div>
+
+        <!-- Button Section -->
+        <button id="generateBtn" class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition-all duration-300 ease-in-out">
+            Generate QR Code
+        </button>
+
+        <!-- Message/Error Container -->
+        <div id="messageContainer" class="mt-4 hidden p-3 rounded-lg text-sm text-center font-medium" role="alert"></div>
+
+        <!-- QR Code Display & Download Section -->
+        <div id="qrCodeContainer" class="flex flex-col items-center mt-6 hidden">
+            <canvas id="qrCanvas" class="border-4 border-white rounded-lg shadow-lg"></canvas>
+            <a id="downloadBtn" href="#" download="qr-code.png" class="mt-4 px-6 py-2 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600 transition-all duration-300 ease-in-out">
+                Download QR Code
+            </a>
+        </div>
+
+    </div>
+
+    <!-- QRious Library CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+
+    <script>
+        // Get DOM elements
+        const qrInput = document.getElementById('qrInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const qrCodeContainer = document.getElementById('qrCodeContainer');
+        const qrCanvas = document.getElementById('qrCanvas');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const messageContainer = document.getElementById('messageContainer');
+
+        // Initialize the QRious object
+        let qr = new QRious({
+            element: qrCanvas,
+            size: 250,
+        });
+
+        // Function to display messages
+        function showMessage(message, type) {
+            messageContainer.textContent = message;
+            messageContainer.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+            if (type === 'error') {
+                messageContainer.classList.add('bg-red-100', 'text-red-800');
+            } else if (type === 'success') {
+                messageContainer.classList.add('bg-green-100', 'text-green-800');
+            }
+        }
+
+        // Function to generate and display the QR code
+        function generateQRCode() {
+            const inputValue = qrInput.value.trim();
+
+            // Clear previous state
+            qrCodeContainer.classList.add('hidden');
+            messageContainer.classList.add('hidden');
+
+            if (inputValue === '') {
+                showMessage('Please enter some text or a URL to generate the QR code.', 'error');
+                return;
+            }
+
+            // Set the value for QRious
+            qr.value = inputValue;
+
+            // Display the QR code and download button
+            qrCodeContainer.classList.remove('hidden');
+
+            // Set the download link
+            downloadBtn.href = qr.toDataURL('image/png');
+        }
+
+        // Event listener for the generate button
+        generateBtn.addEventListener('click', generateQRCode);
+
+        // Optional: Generate QR code on 'Enter' key press
+        qrInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault(); // Prevent a new line in the textarea
+                generateQRCode();
+            }
+        });
+
+    </script>
+
+</body>
+</html>
